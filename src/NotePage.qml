@@ -113,7 +113,7 @@ Item {
     }
     function insertImages(images) {
         if (images.length === 0) return
-        const block = images.map(path => "![](" + path + ")").join("\n"), at = edit.cursorPosition
+        const block = images.join("\n"), at = edit.cursorPosition
         edit.insert(at, (at > lineStart(at) ? "\n" : "") + block + "\n")
     }
     function selection() { return edit.getText(edit.selectionStart, edit.selectionEnd) }
@@ -472,11 +472,16 @@ Item {
                 }
                 DropArea {
                     anchors.fill: parent
-                    keys: ["text/uri-list"]
+                    enabled: page.markdown && !page.locked
+                    keys: ["text/uri-list", "image/png"]
                     onDropped: event => {
-                        if (!page.markdown) return
+                        let images = desk.droppedImages(event.urls)
+                        if (!images.length && event.formats.includes("image/png"))
+                            images = desk.droppedPng(event.getDataAsArrayBuffer("image/png"))
+                        if (!images.length) { event.accepted = false; return }
                         edit.cursorPosition = edit.positionAt(event.x, event.y)
-                        page.insertImages(desk.droppedImages(event.urls))
+                        page.insertImages(images)
+                        event.acceptProposedAction()
                     }
                 }
             }

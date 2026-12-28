@@ -30,6 +30,7 @@ public:
     Q_INVOKABLE void open(const QString &url, const QString &folder = {});
     Q_INVOKABLE void reveal(const QString &path);
     Q_INVOKABLE QStringList pastedImages();
+    Q_INVOKABLE QStringList droppedPng(const QByteArray &png);
     Q_INVOKABLE QStringList droppedImages(const QList<QUrl> &urls);
 
     Q_INVOKABLE void exportMarkdown(const QString &id);

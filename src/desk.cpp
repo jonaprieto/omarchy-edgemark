@@ -114,6 +114,13 @@ QStringList Desk::pastedImages() {
     return image.isEmpty() ? QStringList() : QStringList{image};
 }
 
+// Wayland can advertise a file transfer without yielding any local URLs.
+QStringList Desk::droppedPng(const QByteArray &png) {
+    if (png.size() > 64 * 1024 * 1024 || !png.startsWith(QByteArray::fromHex("89504e470d0a1a0a"))) return {};
+    const QString link = m_store->saveImage(png, "png");
+    return link.isEmpty() ? QStringList{} : QStringList{link};
+}
+
 QStringList Desk::droppedImages(const QList<QUrl> &urls) {
     QStringList images;
     for (const QUrl &url : urls) {

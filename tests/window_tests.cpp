@@ -108,6 +108,20 @@ private slots:
         QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join('\n')));
     }
 
+    void insertOneImageLink() {
+        w->start();
+        w->press(Qt::Key_N, Qt::ControlModifier);
+        QTRY_VERIFY(w->find("editor") && w->find("editor")->hasActiveFocus());
+        QImage image(6, 6, QImage::Format_RGB32);
+        image.fill(Qt::blue);
+        QGuiApplication::clipboard()->setImage(image);
+        w->press(Qt::Key_V, Qt::ControlModifier);
+        w->app->store.save();
+        const auto text = get(w->path("Untitled.md"));
+        QCOMPARE(text.count("![]("), 1);
+        QVERIFY(text.contains("![](.Untitled/IMG-"));
+    }
+
     void writingANoteWithTheKeyboard() {
         w->start();
         w->press(Qt::Key_N, Qt::ControlModifier);
