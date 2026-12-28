@@ -1,0 +1,10 @@
+<RCC>
+    <qresource prefix="/render">
+        <file>page.html</file>
+        <file>page.js</file>
+        <file alias="mermaid.min.js">../src/js/mermaid.min.js</file>
+        <file alias="tex-svg-full.js">../src/js/tex-svg-full.js</file>
+        <file alias="marked.umd.js">../src/js/marked.umd.js</file>
+        <file alias="highlight.min.js">../src/js/highlight.min.js</file>
+    </qresource>
+</RCC>

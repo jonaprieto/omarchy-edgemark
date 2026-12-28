@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=EdgeMark
+Comment=Markdown notes that slide in from the screen edge
+Comment[de]=Markdown-Notizen, die vom Bildschirmrand hereingleiten
+Comment[es]=Notas Markdown que se deslizan desde el borde de la pantalla
+Comment[zh_CN]=从屏幕边缘滑出的 Markdown 笔记
+Exec=edgemark open
+Icon=edgemark
+Terminal=false
+Categories=Utility;Office;
+Keywords=notes;markdown;todo;gist;
+StartupWMClass=edgemark
+Actions=hide;
+
+[Desktop Action hide]
+Name=Hide EdgeMark
+Exec=edgemark hide

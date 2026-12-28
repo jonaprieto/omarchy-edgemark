@@ -1,0 +1,35 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="ActionMenu.qml">ActionMenu.qml</file>
+        <file alias="Ask.qml">Ask.qml</file>
+        <file alias="Decoration.qml">Decoration.qml</file>
+        <file alias="Entry.qml">Entry.qml</file>
+        <file alias="Glyph.qml">Glyph.qml</file>
+        <file alias="Hint.qml">Hint.qml</file>
+        <file alias="HistoryView.qml">HistoryView.qml</file>
+        <file alias="HomePage.qml">HomePage.qml</file>
+        <file alias="IconButton.qml">IconButton.qml</file>
+        <file alias="KeySetup.qml">KeySetup.qml</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="NotePage.qml">NotePage.qml</file>
+        <file alias="NoteRow.qml">NoteRow.qml</file>
+        <file alias="PageHeader.qml">PageHeader.qml</file>
+        <file alias="Peek.qml">Peek.qml</file>
+        <file alias="PushButton.qml">PushButton.qml</file>
+        <file alias="Section.qml">Section.qml</file>
+        <file alias="Setting.qml">Setting.qml</file>
+        <file alias="SettingsPage.qml">SettingsPage.qml</file>
+        <file alias="SlashMenu.qml">SlashMenu.qml</file>
+        <file alias="SyncButton.qml">SyncButton.qml</file>
+        <file alias="TodosPage.qml">TodosPage.qml</file>
+        <file alias="TrashPage.qml">TrashPage.qml</file>
+        <file alias="edgemark.svg">../share/edgemark.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/de.json">i18n/de.json</file>
+        <file alias="i18n/es.json">i18n/es.json</file>
+        <file alias="i18n/hi.json">i18n/hi.json</file>
+        <file alias="i18n/zh-CN.json">i18n/zh-CN.json</file>
+        <file alias="SKILL.md">SKILL.md</file>
+        <file alias="js/highlight.min.js">js/highlight.min.js</file>
+    </qresource>
+</RCC>

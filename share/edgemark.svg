@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2030"/><stop offset="1" stop-color="#0c101b"/></linearGradient>
+    <clipPath id="tile"><rect x="25" y="25" width="206" height="206" rx="46"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="25" y="25" width="206" height="206" fill="url(#night)"/>
+    <rect x="188" y="25" width="43" height="206" fill="#f6b73c"/>
+  </g>
+  <path d="M91 85V171M128 85V171M67 110H153M67 146H153" stroke="#f7f4ec" stroke-width="17" stroke-linecap="round" fill="none"/>
+</svg>
