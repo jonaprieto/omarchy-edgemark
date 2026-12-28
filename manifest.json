@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "jonaprieto.edgemark",
+  "name": "EdgeMark",
+  "version": "0.1.0",
+  "author": "jonaprieto",
+  "description": "Opens and closes the EdgeMark notes panel from the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "EdgeMark", "description": "Opens and closes the EdgeMark notes panel", "category": "Tools", "allowMultiple": false, "defaultSection": "right" }
+}
