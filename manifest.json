@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "jonaprieto.edgemark",
   "name": "EdgeMark",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "jonaprieto",
   "description": "Opens and closes the EdgeMark notes panel from the bar",
   "kinds": ["bar-widget"],

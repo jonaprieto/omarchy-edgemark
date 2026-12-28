@@ -433,6 +433,30 @@ private slots:
         QVERIFY(Panel::sharedEdge(screens[0], screens, "right"));
         QVERIFY(!Panel::sharedEdge(screens[0], screens, "left"));
     }
+
+    void doubleClickingAFolderOpensOnlyThatFolder_data() {
+        QTest::addColumn<bool>("singleClick");
+        QTest::newRow("single click opens") << true;
+        QTest::newRow("double click opens") << false;
+    }
+
+    void doubleClickingAFolderOpensOnlyThatFolder() {
+        QFETCH(bool, singleClick);
+        w->settings.set("singleClick", singleClick);
+        w->start({"Alpha/one.md", "# one\n", "Alpha/Inner/deep.md", "# deep\n"});
+        auto *list = w->find("noteList");
+        QVERIFY(list);
+        QTRY_COMPARE(list->property("count").toInt(), 1);
+        const QPoint at = list->mapToScene(QPointF(80, 29)).toPoint();
+        int time = 100000;
+        for (const bool down : {true, false, true, false}) {
+            qt_handleMouseEvent(w->window(), at, w->window()->mapToGlobal(at), down ? Qt::LeftButton : Qt::NoButton, Qt::LeftButton,
+                                down ? QEvent::MouseButtonPress : QEvent::MouseButtonRelease, {}, time);
+            QTest::qWait(100);
+            time += 100;
+        }
+        QCOMPARE(w->app->store.property("folder").toString(), "Alpha");
+    }
 };
 
 QTEST_MAIN(WindowTests)

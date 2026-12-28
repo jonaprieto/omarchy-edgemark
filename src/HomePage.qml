@@ -236,7 +236,7 @@ Item {
                     chosen: !!store.selection[row.key]
                     picking: store.selecting
                     onClicked: (modifiers, onIcon) => { peek.close(); store.click(row.key, modifiers, onIcon) }
-                    onDoubleClicked: { store.selectOnly(row.key); store.openSelected() }
+                    onDoubleClicked: if (!settings.singleClick) { store.selectOnly(row.key); store.openSelected() }
                     onMenuWanted: (x, y) => { peek.close(); page.rowMenu(row, delegateRow, x, y) }
                     onHovering: inside => inside ? peek.wait(row.key, delegateRow) : peek.leave()
                     dropping: drop.containsDrag && drop.drag.source !== delegateRow
