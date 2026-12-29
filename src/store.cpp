@@ -145,9 +145,26 @@ Store::~Store() {
     m_thread.wait();
 }
 
-void Store::quit() {
+void Store::saveOrCopy() {
     emit flushEditor();
     save();
+    for (const QString &id : m_dirty.values()) {
+        const Note *note = find(id);
+        if (!note) continue;
+        const Note mine = *note;
+        if (mine.encrypted || mine.isGist()) {
+            m_outside = id;
+            resolveOutsideChange(true);
+        } else {
+            createNote(mine.folder, mine.content);
+        }
+    }
+    m_dirty.clear();
+    m_outside.clear();
+}
+
+void Store::quit() {
+    saveOrCopy();
     QMetaObject::invokeMethod(m_sync, [this] { m_sync->flush(); }, Qt::BlockingQueuedConnection);
 }
 
@@ -172,10 +189,7 @@ void Store::setProblem(const QString &text) {
 }
 
 void Store::openRoot(const QString &path) {
-    if (m_vault) {
-        emit flushEditor();
-        save();
-    }
+    if (m_vault) saveOrCopy();
     m_vault = std::make_unique<Vault>(path);
     m_vault->crypto.unlocked = [this] { return unlocked(); };
     m_vault->crypto.decrypt = [this](const QByteArray &data, QString *why) -> std::optional<QString> {
@@ -199,7 +213,6 @@ void Store::openRoot(const QString &path) {
     m_vault->onActivity = [this](const QString &changed) {
         QMetaObject::invokeMethod(m_sync, [this, changed] { m_sync->noteActivity(changed); });
     };
-    m_dirty.clear();
     m_open.clear();
     m_folder.clear();
     clearSelection();
@@ -232,7 +245,8 @@ void Store::load() {
         m_trashed = m_vault->loadTrashedNotes();
         m_trashedFolders = m_vault->loadTrashedFolders();
     }
-    m_fingerprint = fingerprint();
+    m_diskChanged = false;
+    settle();
     refresh();
 }
 
@@ -267,16 +281,25 @@ QByteArray Store::fingerprint() const {
     return QCryptographicHash::hash(files.join('\n').toUtf8(), QCryptographicHash::Sha1);
 }
 
+void Store::noticeDisk() {
+    m_diskChanged = m_diskChanged || fingerprint() != m_fingerprint;
+}
+
+void Store::settle() {
+    if (!m_diskChanged) m_fingerprint = fingerprint();
+}
+
 void Store::checkDisk() {
     if (!m_vault || !m_problem.isEmpty()) return;
     for (const QString &id : std::as_const(m_dirty)) {
         const Note *note = find(id);
-        if (!note || note->savedFilename.isEmpty() || m_vault->modifiedOnDisk(*note) <= note->savedAt.addSecs(1)) continue;
+        if (!note || !m_vault->changedOutside(*note)) continue;
         m_outside = id;
         emit changedOutsideChanged();
         return;
     }
-    if (m_dirty.isEmpty() && fingerprint() != m_fingerprint) reload();
+    noticeDisk();
+    if (m_dirty.isEmpty() && m_diskChanged) reload();
 }
 
 void Store::resolveOutsideChange(bool keepMine) {
@@ -295,6 +318,8 @@ void Store::resolveOutsideChange(bool keepMine) {
         if (note->id == m_open) emit editorReload(note->content);
     }
     refresh();
+    save();
+    if (m_owesReload && m_dirty.isEmpty()) reload();
 }
 
 void Store::shown() {
@@ -713,6 +738,7 @@ QString Store::createNote(const QString &folder, const QString &text) {
         complain(m_problem);
         return {};
     }
+    noticeDisk();
     Note note;
     note.id = Vault::newId();
     note.folder = m_singleGists.contains(folder) ? QStringLiteral("Gists") : folder;
@@ -728,7 +754,7 @@ QString Store::createNote(const QString &folder, const QString &text) {
         return {};
     }
     m_notes << note;
-    m_fingerprint = fingerprint();
+    settle();
     refresh();
     return note.id;
 }
@@ -750,7 +776,7 @@ void Store::edit(const QString &id, const QString &content) {
 }
 
 bool Store::writeOne(Note &note) {
-    if (!note.savedFilename.isEmpty() && m_vault->modifiedOnDisk(note) > note.savedAt.addSecs(1)) {
+    if (m_vault->changedOutside(note)) {
         m_outside = note.id;
         emit changedOutsideChanged();
         return false;
@@ -776,10 +802,12 @@ void Store::cleanImages(const Note &note) {
 
 void Store::save() {
     m_saveTimer.stop();
-    if (!m_vault || m_dirty.isEmpty() || !m_outside.isEmpty()) return;
+    if (!m_vault) return;
+    noticeDisk();
+    if (m_dirty.isEmpty() || !m_outside.isEmpty()) return;
     for (const QString &id : m_dirty.values())
         if (Note *note = find(id); !note || writeOne(*note)) m_dirty.remove(id);
-    m_fingerprint = fingerprint();
+    settle();
     refresh();
     if (m_owesReload && m_dirty.isEmpty()) reload();
 }
@@ -818,11 +846,13 @@ bool Store::rename(const QString &key, const QString &typed) {
             if (within(note.folder, old)) note.folder = path + note.folder.mid(old.size());
         if (within(m_folder, old)) m_folder = path + m_folder.mid(old.size());
         clearSelection();
-        m_fingerprint = fingerprint();
+        settle();
         refresh();
         emit pageChanged();
         return true;
     }
+    save();
+    if (!m_outside.isEmpty()) return false;
     Note *note = find(nameIn(key));
     if (!note || note->locked) return false;
     if (note->isGist()) {
@@ -892,12 +922,13 @@ bool Store::canMove(const QString &key, const QString &folder) const {
 void Store::moveTo(const QStringList &keys, const QString &folder) {
     emit flushEditor();
     save();
+    if (!m_outside.isEmpty()) return;
     for (const QString &key : keys) {
         if (!canMove(key, folder)) continue;
         if (!moveNow({key, folder}, {})) m_moves << PendingMove{key, folder};
     }
     clearSelection();
-    m_fingerprint = fingerprint();
+    settle();
     refresh();
     emit conflictChanged();
 }
@@ -983,7 +1014,7 @@ void Store::resolveConflict(const QString &answer, bool all) {
         if (answer != "skip") moveNow(move, answer);
     } while (all);
     save();
-    m_fingerprint = fingerprint();
+    settle();
     refresh();
     emit conflictChanged();
 }
@@ -1030,13 +1061,14 @@ QString Store::saveImage(const QByteArray &data, const QString &extension) {
     save();
     const auto image = m_vault->saveImage(data, extension, *note);
     if (!image) complain(m_vault->error());
-    m_fingerprint = fingerprint();
+    settle();
     return image.value_or(QString());
 }
 
 void Store::trashItems(const QStringList &keys) {
     emit flushEditor();
     save();
+    if (!m_outside.isEmpty()) return;
     QList<GistTrash::Item> notes;
     QStringList folders;
     for (const QString &key : keys) {
@@ -1096,7 +1128,7 @@ void Store::trashPlanned(const GistTrash::Plan &plan) {
         m_trashedFolders = m_vault->loadTrashedFolders();
     }
     clearSelection();
-    m_fingerprint = fingerprint();
+    settle();
     refresh();
 }
 
@@ -1571,8 +1603,10 @@ void Store::encrypt(const QString &id) {
         save();
         Note *note = find(id);
         if (!note || note->encrypted || m_dirty.contains(id)) return;
+        const QString before = note->content;
         if (!m_vault->seal(*note)) complain(m_vault->error());
-        m_fingerprint = fingerprint();
+        if (id == m_open && note->content != before) emit editorReload(note->content);
+        settle();
         refresh();
     });
 }
@@ -1582,10 +1616,12 @@ void Store::decryptForever(const QString &id) {
         emit flushEditor();
         save();
         Note *note = find(id);
-        if (!note || !note->encrypted) return;
+        if (!note || !note->encrypted || m_dirty.contains(id)) return;
         if (note->locked) return complain(note->lockError);
+        const QString before = note->content;
         if (!m_vault->unseal(*note)) complain(m_vault->error());
-        m_fingerprint = fingerprint();
+        if (id == m_open && note->content != before) emit editorReload(note->content);
+        settle();
         refresh();
     });
 }

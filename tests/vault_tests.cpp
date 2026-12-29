@@ -228,6 +228,14 @@ private slots:
         QVERIFY(m_vault->unseal(note));
         QCOMPARE(get(m_dir->filePath("Private.md")), content.toUtf8());
 
+        QVERIFY(put(m_dir->filePath("Private.md"), "# Private\n\noutside"));
+        note.savedAt = note.savedAt.addSecs(-1);
+        QVERIFY(m_vault->seal(note));
+        QVERIFY(m_vault->unseal(note));
+        QCOMPARE(get(m_dir->filePath("Private.md")), "# Private\n\noutside");
+        note.content = content;
+        QVERIFY(m_vault->write(note));
+
         m_vault->crypto.decrypt = [](const QByteArray &, QString *) { return std::optional<QString>(); };
         QVERIFY(!m_vault->seal(note));
         QCOMPARE(get(m_dir->filePath("Private.md")), content.toUtf8());

@@ -59,6 +59,12 @@ private:
             if (row["title"] == title) return row["key"].toString();
         return {};
     }
+    void putOutside(const QString &name, const QByteArray &text) {
+        const QDateTime later = QFileInfo(path(name)).lastModified().addMSecs(500);
+        QVERIFY(put(path(name), text));
+        QFile file(path(name));
+        QVERIFY(file.open(QIODevice::ReadWrite) && file.setFileTime(later, QFileDevice::FileModificationTime));
+    }
     QString id(const QString &title) { return key(title).section(':', 1); }
 
 private slots:
@@ -226,6 +232,47 @@ private slots:
         QVERIFY(QFile::exists(file));
         m_store->goBack();
         QVERIFY(!QFile::exists(file));
+    }
+
+    void quittingKeepsBothSidesOfAnOutsideChange() {
+        const QString note = m_store->createNote({}, "# Shared\n\na");
+        m_store->edit(note, "# Shared\n\nmine");
+        putOutside("Shared.md", "# Shared\n\ntheirs");
+        m_store->quit();
+        QCOMPARE(get(path("Shared.md")), "# Shared\n\ntheirs");
+        QCOMPARE(get(path("Shared-2.md")), "# Shared 2\n\nmine");
+    }
+
+    void movingWaitsForTheAnswerAboutAnOutsideChange() {
+        m_store->createFolder({}, "Work");
+        const QString note = m_store->createNote({}, "# Shared\n\na");
+        m_store->edit(note, "# Shared\n\nmine");
+        putOutside("Shared.md", "# Shared\n\ntheirs");
+        m_store->moveTo({"note:" + note}, "Work");
+        QVERIFY(m_store->changedOutside());
+        QVERIFY(!m_store->rename("note:" + note, "Other"));
+        QCOMPARE(m_store->contentOf(note), "# Shared\n\nmine");
+        QCOMPARE(get(path("Shared.md")), "# Shared\n\ntheirs");
+        m_store->resolveOutsideChange(true);
+        m_store->moveTo({"note:" + note}, "Work");
+        QCOMPARE(get(path("Work/Shared.md")), "# Shared\n\nmine");
+    }
+
+    void trashingKeepsAnOutsideChange() {
+        const QString note = m_store->createNote({}, "# Shared\n\na");
+        putOutside("Shared.md", "# Shared\n\ntheirs");
+        m_store->trashItems({"note:" + note});
+        QCOMPARE(get(path(".trash/" + note + "_Shared.md")), "# Shared\n\ntheirs");
+    }
+
+    void savingOneNoteDoesNotHideAChangeInAnother() {
+        const QString first = m_store->createNote({}, "# One\n");
+        const QString second = m_store->createNote({}, "# Two\n");
+        putOutside("Two.md", "# Two\n\noutside");
+        m_store->edit(first, "# One\n\nmine");
+        m_store->save();
+        m_store->shown();
+        QCOMPARE(m_store->contentOf(second), "# Two\n\noutside");
     }
 
     void searchingAndTodos() {

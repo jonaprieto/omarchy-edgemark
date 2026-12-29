@@ -41,6 +41,7 @@ App::App(const Parts &parts, QObject *parent)
 }
 
 App::~App() {
+    emit store.flushEditor();
     delete m_window;
     store.quit();
 }

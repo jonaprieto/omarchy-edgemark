@@ -67,6 +67,7 @@ public:
     std::optional<Note> reload(const Note &note);
     Note unlock(Note note);
     QDateTime modifiedOnDisk(const Note &note) const;
+    bool changedOutside(const Note &note) const;
 
     bool write(Note &note);
     bool remove(const Note &note);
@@ -100,6 +101,7 @@ private:
     bool rename(const QString &from, const QString &to);
     void mergeFolder(const QString &from, const QString &to);
     bool relinkImages(Note &note, const QStringList &oldStems, const QString &newStem);
+    bool catchUp(Note &note);
     void record(const Note &note);
     std::optional<QString> readText(const QString &path, const QString &folder);
     std::optional<Note> readNote(const QString &path, const QString &folder);

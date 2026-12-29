@@ -347,6 +347,19 @@ QDateTime Vault::modifiedOnDisk(const Note &note) const {
     return modified(absolute(note.diskPath()));
 }
 
+bool Vault::changedOutside(const Note &note) const {
+    const QDateTime at = modifiedOnDisk(note);
+    return !note.savedFilename.isEmpty() && at.isValid() && at != note.savedAt;
+}
+
+bool Vault::catchUp(Note &note) {
+    if (note.locked || !changedOutside(note)) return true;
+    const auto fresh = reload(note);
+    if (!fresh) return fail(tr("The notes can't be read"));
+    note = *fresh;
+    return true;
+}
+
 std::optional<Note> Vault::reload(const Note &note) {
     if (note.encrypted) {
         const Note fresh = unlock(note);
@@ -416,6 +429,7 @@ bool Vault::remove(const Note &note) {
 }
 
 bool Vault::move(Note &note, const QString &folder, const QString &filename) {
+    if (!catchUp(note)) return false;
     const QString name = filename.isEmpty() ? note.diskName() : filename;
     const QString from = absolute(note.diskPath()), to = absolute(folder.isEmpty() ? name : folder + "/" + name);
     if (!rename(from, to)) return false;
@@ -433,6 +447,7 @@ bool Vault::move(Note &note, const QString &folder, const QString &filename) {
 }
 
 bool Vault::renameGistFile(Note &note, const QString &filename) {
+    if (!catchUp(note)) return false;
     const QString to = absolute(note.folder + "/" + filename);
     if (!rename(absolute(note.diskPath()), to)) return false;
     note.savedFilename = filename;
@@ -444,6 +459,7 @@ bool Vault::renameGistFile(Note &note, const QString &filename) {
 }
 
 bool Vault::trash(Note &note) {
+    if (!catchUp(note)) return false;
     const QString original = note.diskPath(), from = absolute(original);
     QString name = note.id + "_" + NoteText::sanitizeForFilename(note.title, 211) + ".md";
     if (note.encrypted) name += ".age";
@@ -504,6 +520,7 @@ bool Vault::removeTrashed(const Note &note) {
 
 bool Vault::seal(Note &note) {
     if (note.encrypted || !crypto.unlocked()) return fail(tr("Encryption isn't set up"));
+    if (!catchUp(note)) return false;
     const QString from = absolute(note.diskPath()), to = from + ".age";
     if (QFileInfo::exists(to)) return fail(tr("%1 already exists").arg(nameOf(to)));
     Note sealed = note;
@@ -528,6 +545,7 @@ bool Vault::seal(Note &note) {
 
 bool Vault::unseal(Note &note) {
     if (!note.encrypted || note.locked) return fail(tr("The note is locked"));
+    if (!catchUp(note)) return false;
     const QString from = absolute(note.diskPath()), to = FileRules::plainName(from);
     if (QFileInfo::exists(to)) return fail(tr("%1 already exists").arg(nameOf(to)));
     if (!writeFile(to, note.content.toUtf8())) return false;

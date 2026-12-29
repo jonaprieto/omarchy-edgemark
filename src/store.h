@@ -217,6 +217,9 @@ private:
     bool writeOne(Note &note);
     void closeNote();
     void checkDisk();
+    void noticeDisk();
+    void settle();
+    void saveOrCopy();
     void cleanImages(const Note &note);
     QByteArray fingerprint() const;
     bool canHold(const Note &note, const QString &folder) const;
@@ -259,6 +262,7 @@ private:
     bool m_owesReload = false;
     QString m_outside, m_problem;
     QByteArray m_fingerprint;
+    bool m_diskChanged = false;
     QList<PendingMove> m_moves;
     GistTrash::Plan m_gistPlan;
     QList<GitRepo::Version> m_history;
