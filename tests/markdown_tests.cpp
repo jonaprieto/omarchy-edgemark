@@ -61,6 +61,14 @@ private slots:
         QCOMPARE(at(document, document.toPlainText().indexOf("const")).foreground().color(), QColor(6, 6, 6));
     }
 
+    void aLanguageInsideAnotherKeepsItsPlace() {
+        Markdown markdown;
+        const auto lines = markdown.highlightCode("$ echo hi\n$ ls", "shell");
+        QCOMPARE(lines.size(), 2);
+        QVERIFY(std::any_of(lines[0].begin(), lines[0].end(), [](const auto &span) { return span.start == 2 && span.length == 4 && span.kind == "type"; }));
+        QVERIFY(std::any_of(lines[1].begin(), lines[1].end(), [](const auto &span) { return span.start == 2 && span.length == 2 && span.kind == "type"; }));
+    }
+
     void everyLanguageColours_data() {
         QTest::addColumn<QString>("code");
         const QList<std::pair<const char *, const char *>> samples{

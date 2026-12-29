@@ -662,7 +662,7 @@ QList<QList<Markdown::Span>> Markdown::highlightCode(const QString &code, const 
         {"comment", "comment"}, {"quote", "comment"}, {"string", "string"}, {"regexp", "string"}, {"addition", "string"}, {"symbol", "string"}, {"number", "number"},
         {"literal", "number"}, {"keyword", "keyword"}, {"meta", "keyword"}, {"selector-tag", "keyword"}, {"name", "keyword"}, {"deletion", "keyword"},
         {"type", "type"}, {"built_in", "type"}, {"attr", "type"}, {"attribute", "type"}, {"class", "type"}, {"title", "function"}, {"section", "function"}};
-    static const QRegularExpression token("<span class=\"hljs-([a-z_-]+)[^\"]*\">|</span>|&(amp|lt|gt|quot|#x27);|[^<&]+");
+    static const QRegularExpression token("<span class=\"(?:hljs-)?([a-z_-]+)[^\"]*\">|</span>|&(amp|lt|gt|quot|#x27);|[^<&]+");
     QList<QList<Span>> lines(1);
     QStringList stack;
     int column = 0;
