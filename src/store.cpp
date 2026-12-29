@@ -1193,17 +1193,22 @@ void Store::restore(const QString &key) {
     load();
 }
 
-void Store::deleteForever(const QString &key) {
+void Store::removeForever(const QString &key) {
     const QString id = nameIn(key);
     for (const TrashedFolder &folder : std::as_const(m_trashedFolders))
         if (isFolderKey(key) && folder.id == id && !m_vault->removeTrashedFolder(folder)) complain(m_vault->error());
     for (const Note &note : std::as_const(m_trashed))
         if (!isFolderKey(key) && note.id == id && !m_vault->removeTrashed(note)) complain(m_vault->error());
+}
+
+void Store::deleteForever(const QString &key) {
+    removeForever(key);
     load();
 }
 
 void Store::emptyTrash() {
-    for (const QString &key : m_trash.keys()) deleteForever(key);
+    for (const QString &key : m_trash.keys()) removeForever(key);
+    load();
 }
 
 QVariantMap Store::peek(const QString &key) const {

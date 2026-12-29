@@ -221,6 +221,7 @@ private:
     void settle();
     void saveOrCopy();
     void cleanImages(const Note &note);
+    void removeForever(const QString &key);
     QByteArray fingerprint() const;
     bool canHold(const Note &note, const QString &folder) const;
     bool titleTaken(const QString &title, const QString &folder, const QString &exceptId) const;
