@@ -275,6 +275,16 @@ private slots:
         QCOMPARE(m_store->contentOf(second), "# Two\n\noutside");
     }
 
+    void aFolderIsNotReplacedByOneInsideIt() {
+        m_store->createFolder({}, "Work");
+        m_store->createFolder("Work", "Work");
+        m_store->createNote("Work/Work", "# Deep\n");
+        m_store->moveTo({"folder:Work/Work"}, {});
+        m_store->resolveConflict("replace", false);
+        QCOMPARE(get(path("Work 2/Deep.md")), "# Deep\n");
+        QCOMPARE(m_store->trash()->count(), 0);
+    }
+
     void searchingAndTodos() {
         m_store->createNote({}, "# Alpha\n\n- [ ] call <Bob> due:2020-01-01\n- [ ] later");
         m_store->createNote({}, "# Bobsled\n");

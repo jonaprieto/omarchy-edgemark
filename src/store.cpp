@@ -939,12 +939,13 @@ bool Store::moveNow(const PendingMove &move, const QString &answer) {
         QString path = move.folder.isEmpty() ? name : move.folder + "/" + name;
         if (folderExists(path)) {
             if (answer.isEmpty()) return false;
-            if (answer == "both") path = (move.folder.isEmpty() ? QString() : move.folder + "/") + unusedFolderName(move.folder, name);
-            if (answer == "replace" && !m_vault->trashFolder(path)) {
-                complain(m_vault->error());
-                return true;
-            }
-            if (answer == "replace") {
+            const bool holdsIt = within(old, path);
+            if (answer == "both" || holdsIt) path = (move.folder.isEmpty() ? QString() : move.folder + "/") + unusedFolderName(move.folder, name);
+            if (answer == "replace" && !holdsIt) {
+                if (!m_vault->trashFolder(path)) {
+                    complain(m_vault->error());
+                    return true;
+                }
                 m_notes.removeIf([&](const Note &note) { return within(note.folder, path); });
                 m_trashedFolders = m_vault->loadTrashedFolders();
             }
