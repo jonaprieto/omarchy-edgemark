@@ -176,6 +176,12 @@ private slots:
         QCOMPARE(QSet<QString>({again[0].title, again[1].title}), QSet<QString>({"Shopping", "Shopping 2"}));
     }
 
+    void aTitleWithALeadingDotStaysVisible() {
+        Note note = fresh(".bashrc tips");
+        QVERIFY(m_vault->write(note));
+        QCOMPARE(m_vault->loadNotes().size(), 1);
+    }
+
     void lockedNotesAreNeverWritten() {
         QVERIFY(put(m_dir->filePath("Secret.md.age"), "cipher"));
         auto notes = m_vault->loadNotes();

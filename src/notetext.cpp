@@ -167,6 +167,7 @@ QString sanitizeForFilename(const QString &title, int maxBytes) {
     for (QChar &c : result)
         if (c == ' ' || c.isNull() || QStringLiteral("/\\:*?\"<>|").contains(c)) c = '-';
     result = trimAny(result.replace(hyphens, "-"), "-");
+    while (result.startsWith('.') || result.startsWith('-')) result.remove(0, 1);
 
     QTextBoundaryFinder finder(QTextBoundaryFinder::Grapheme, result);
     qsizetype cut = 0, bytes = 0;
