@@ -329,15 +329,7 @@ void Vault::resolveDuplicates(QList<Note> &notes) {
             const QString base = note.title;
             for (int counter = 2; n && taken.contains(key(note)); ++counter) note.title = base + " " + QString::number(counter);
             taken << key(note);
-            QStringList lines = note.content.split('\n');
-            for (QString &line : lines) {
-                if (!line.startsWith('#')) continue;
-                qsizetype level = 0;
-                while (level < line.size() && line[level] == '#') ++level;
-                line = line.left(level) + " " + note.title;
-                break;
-            }
-            note.content = lines.join('\n');
+            note.content = NoteText::withTitle(note.content, note.title);
             write(note);
         }
     }

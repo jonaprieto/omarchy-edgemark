@@ -164,6 +164,18 @@ private slots:
         QVERIFY(get(m_dir->filePath("Same-2.md")).startsWith("# Same 2\n\n"));
     }
 
+    void numberingChangesOnlyTheTitleLine() {
+        QVERIFY(put(m_dir->filePath("a.md"), "Shopping\n\n# Monday\n"));
+        QVERIFY(put(m_dir->filePath("b.md"), "Shopping\n\n```c\n#include <x.h>\n```\n"));
+        m_vault->loadNotes();
+        const QByteArray both = get(m_dir->filePath("a.md")) + get(m_dir->filePath("b.md")) + get(m_dir->filePath("Shopping-2.md"));
+        QVERIFY2(both.contains("\n# Monday\n"), both);
+        QVERIFY2(both.contains("\n#include <x.h>\n"), both);
+        QVERIFY2(both.contains("# Shopping 2\n\nShopping\n"), both);
+        const auto again = m_vault->loadNotes();
+        QCOMPARE(QSet<QString>({again[0].title, again[1].title}), QSet<QString>({"Shopping", "Shopping 2"}));
+    }
+
     void lockedNotesAreNeverWritten() {
         QVERIFY(put(m_dir->filePath("Secret.md.age"), "cipher"));
         auto notes = m_vault->loadNotes();

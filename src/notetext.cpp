@@ -139,6 +139,27 @@ QString title(const QString &content) {
     return from == line.size() ? QStringLiteral("Untitled") : line.mid(from);
 }
 
+QString withTitle(const QString &content, const QString &title) {
+    qsizetype start = 0;
+    if (const auto block = frontMatter(content); block && block->isYaml) {
+        start = content.size() - block->body.size();
+        if (!trimAny(block->metadata.value("title"), "\"'").isEmpty()) {
+            static const QRegularExpression named("^[ \\t]*title[ \\t]*:[ \\t]*([\"']?)([^\\r\\n]*?)\\1[ \\t]*\\r?$", QRegularExpression::MultilineOption);
+            QRegularExpressionMatch last;
+            for (auto it = named.globalMatch(content.left(start)); it.hasNext();) last = it.next();
+            if (last.hasMatch()) return content.left(last.capturedStart(2)) + title + content.mid(last.capturedEnd(2));
+        }
+    }
+    const QString line = firstLine(content.mid(start));
+    qsizetype from = 0;
+    while (from < line.size() && line[from] == ' ') ++from;
+    const qsizetype marks = from;
+    while (from < line.size() && line[from] == '#') ++from;
+    if (from > marks) return content.left(start) + line.mid(marks, from - marks) + " " + title + content.mid(start + line.size());
+    const QString newline = content.contains("\r\n") ? "\r\n" : "\n";
+    return content.left(start) + "# " + title + newline + newline + content.mid(start);
+}
+
 QString sanitizeForFilename(const QString &title, int maxBytes) {
     static const QRegularExpression hyphens("-{2,}");
     QString result = title.trimmed();

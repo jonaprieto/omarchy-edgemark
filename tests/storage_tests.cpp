@@ -27,6 +27,19 @@ class StorageTests : public QObject {
     Q_OBJECT
 
 private slots:
+    void aNewTitleReplacesTheOldOne() {
+        const QList<std::pair<QString, QString>> cases{
+            {"## Old\r\n\r\nx", "## New\r\n\r\nx"},
+            {"plain\n# Later", "# New\n\nplain\n# Later"},
+            {"", "# New\n\n"},
+            {"---\ntitle: \"Old\"\ntags: a\n---\n# Body", "---\ntitle: \"New\"\ntags: a\n---\n# Body"},
+            {"---\n# comment\ntags: a\n---\n# Old\n", "---\n# comment\ntags: a\n---\n# New\n"}};
+        for (const auto &[before, after] : cases) {
+            QCOMPARE(NoteText::withTitle(before, "New"), after);
+            QCOMPARE(NoteText::title(after), "New");
+        }
+    }
+
     void legacyFrontMatterIsStripped() {
         const auto parsed = NoteText::legacyFrontMatter(legacy);
         QVERIFY(parsed);

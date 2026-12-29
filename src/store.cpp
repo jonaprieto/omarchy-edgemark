@@ -704,18 +704,6 @@ bool Store::titleTaken(const QString &title, const QString &folder, const QStrin
     });
 }
 
-void Store::setHeading(Note &note, const QString &title) {
-    QStringList lines = note.content.split('\n');
-    for (QString &line : lines) {
-        if (!line.startsWith('#')) continue;
-        qsizetype level = 0;
-        while (level < line.size() && line[level] == '#') ++level;
-        line = line.left(level) + " " + title + (line.endsWith('\r') ? "\r" : "");
-        break;
-    }
-    note.content = lines.join('\n');
-}
-
 QString Store::createNote(const QString &folder, const QString &text) {
     if (!m_problem.isEmpty()) {
         complain(m_problem);
@@ -729,7 +717,7 @@ QString Store::createNote(const QString &folder, const QString &text) {
     note.title = base;
     for (int n = 2; titleTaken(note.title, note.folder, {}); ++n) note.title = base + " " + QString::number(n);
     note.content = text.isEmpty() ? "# " + note.title + "\n\n" : text;
-    if (note.title != base && !text.isEmpty()) setHeading(note, note.title);
+    if (note.title != base && !text.isEmpty()) note.content = NoteText::withTitle(text, note.title);
     if (note.isGist()) note.title = NoteText::sanitizeForFilename(note.title) + ".md";
     if (!m_vault->write(note)) {
         complain(tr("The note couldn't be created: %1").arg(m_vault->error()));
@@ -848,7 +836,7 @@ bool Store::rename(const QString &key, const QString &typed) {
         if (name == note->title) return true;
         note->title = name;
         note->modifiedAt = QDateTime::currentDateTimeUtc();
-        setHeading(*note, name);
+        note->content = NoteText::withTitle(note->content, name);
         markDirty(note->id);
         if (note->id == m_open) emit editorReload(note->content);
     }
@@ -957,7 +945,7 @@ bool Store::moveNow(const PendingMove &move, const QString &answer) {
         } else {
             const QString base = note->title;
             for (int n = 2; titleTaken(note->title, move.folder, note->id); ++n) note->title = base + " " + QString::number(n);
-            if (!note->locked) setHeading(*note, note->title);
+            if (!note->locked) note->content = NoteText::withTitle(note->content, note->title);
             name = m_vault->unusedName(note->filename(), move.folder);
             m_dirty << note->id;
         }

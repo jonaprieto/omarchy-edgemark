@@ -221,7 +221,6 @@ private:
     bool canHold(const Note &note, const QString &folder) const;
     bool titleTaken(const QString &title, const QString &folder, const QString &exceptId) const;
     bool folderExists(const QString &path) const;
-    static void setHeading(Note &note, const QString &title);
     bool moveNow(const PendingMove &move, const QString &answer);
     void trashPlanned(const GistTrash::Plan &plan);
     void forgetFolder(const QString &folder);

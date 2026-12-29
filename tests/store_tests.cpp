@@ -207,6 +207,14 @@ private slots:
         }
     }
 
+    void renamingChangesOnlyTheTitleLine() {
+        const QString note = m_store->createNote({}, "Shopping\n\n# Monday\nmilk");
+        QVERIFY(m_store->rename("note:" + note, "Groceries"));
+        QCOMPARE(get(path("Groceries.md")), "# Groceries\n\nShopping\n\n# Monday\nmilk");
+        m_store->reload();
+        QCOMPARE(titles(), QStringList{"Groceries"});
+    }
+
     void searchingAndTodos() {
         m_store->createNote({}, "# Alpha\n\n- [ ] call <Bob> due:2020-01-01\n- [ ] later");
         m_store->createNote({}, "# Bobsled\n");

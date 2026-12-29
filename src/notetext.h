@@ -31,6 +31,7 @@ QString strippingLegacyFrontMatter(const QString &text);
 qsizetype frontMatterCloseLine(const QString &text);
 
 QString title(const QString &content);
+QString withTitle(const QString &content, const QString &title);
 QString sanitizeForFilename(const QString &title, int maxBytes = 248);
 Heading splitHeading(const QString &content);
 QString joinHeading(const QString &heading, const QString &separator, const QString &body);
