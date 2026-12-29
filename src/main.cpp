@@ -14,7 +14,7 @@
 
 namespace {
 
-constexpr const char *version = "0.1.1";
+constexpr const char *version = "0.1.2";
 
 void lookAndQuit(App &app, const QString &shot) {
     QQuickWindow *window = app.window();

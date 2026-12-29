@@ -14,13 +14,13 @@ EdgeMark has two parts. The desktop app stores and edits your notes. The bar plu
 
 ### 1. Install the app
 
-On x86_64 Omarchy, run these commands to install the dependencies and unpack [EdgeMark v0.1.1](https://github.com/jonaprieto/omarchy-edgemark/releases/tag/v0.1.1) into your home directory.
+On x86_64 Omarchy, run these commands to install the dependencies and unpack [EdgeMark v0.1.2](https://github.com/jonaprieto/omarchy-edgemark/releases/tag/v0.1.2) into your home directory.
 
 ```bash
 sudo pacman -S --needed hunspell layer-shell-qt libsodium qt6-base qt6-declarative qt6-svg qt6-webengine
 mkdir -p ~/.local
-curl -fL https://github.com/jonaprieto/omarchy-edgemark/releases/download/v0.1.1/edgemark-0.1.1-arch-x86_64.tar.gz -o edgemark-0.1.1-arch-x86_64.tar.gz &&
-  tar -xzf edgemark-0.1.1-arch-x86_64.tar.gz -C ~/.local
+curl -fL https://github.com/jonaprieto/omarchy-edgemark/releases/download/v0.1.2/edgemark-0.1.2-arch-x86_64.tar.gz -o edgemark-0.1.2-arch-x86_64.tar.gz &&
+  tar -xzf edgemark-0.1.2-arch-x86_64.tar.gz -C ~/.local
 edgemark --version
 ```
 
