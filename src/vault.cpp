@@ -174,6 +174,14 @@ void Vault::mergeFolder(const QString &from, const QString &to) {
     QDir().rmdir(from);
 }
 
+bool Vault::relinkImages(Note &note, const QStringList &oldStems, const QString &newStem) {
+    const QString before = note.content;
+    const QStringList images = QDir(assetFolder(newStem, note.folder)).entryList(QDir::Files | QDir::Hidden);
+    for (const QString &oldStem : oldStems)
+        for (const QString &image : images) note.content.replace("(." + oldStem + "/" + image + ")", "(." + newStem + "/" + image + ")");
+    return note.content != before;
+}
+
 QString Vault::assetFolder(const QString &stem, const QString &folder, bool inTrash) const {
     if (inTrash) return trashRoot() + "/." + stem;
     return absolute(folder.isEmpty() ? "." + stem : folder + "/." + stem);
@@ -387,9 +395,8 @@ bool Vault::write(Note &note) {
                 const QString from = assetFolder(oldStem, note.folder), to = assetFolder(newStem, note.folder);
                 if (oldStem == newStem || !QFileInfo(from).isDir()) continue;
                 mergeFolder(from, to);
-                for (const QString &image : QDir(to).entryList(QDir::Files | QDir::Hidden))
-                    note.content.replace("(." + oldStem + "/" + image + ")", "(." + newStem + "/" + image + ")");
             }
+            relinkImages(note, oldStems, newStem);
         }
     }
     note.savedFilename = name;
@@ -413,9 +420,11 @@ bool Vault::move(Note &note, const QString &folder, const QString &filename) {
     const QString from = absolute(note.diskPath()), to = absolute(folder.isEmpty() ? name : folder + "/" + name);
     if (!rename(from, to)) return false;
     const QString newStem = NoteText::safeAssetStem(FileRules::stem(name));
-    for (const QString &stem : assetFolders(note)) mergeFolder(assetFolder(stem, note.folder), assetFolder(newStem, folder));
+    const QStringList oldStems = assetFolders(note);
+    for (const QString &stem : oldStems) mergeFolder(assetFolder(stem, note.folder), assetFolder(newStem, folder));
     note.folder = folder;
     note.savedFilename = name;
+    if (relinkImages(note, oldStems, newStem) && !writeBody(note, to)) return false;
     note.savedAt = modified(to);
     record(note);
     changed(from);
@@ -472,7 +481,10 @@ bool Vault::restore(Note &note) {
     restored.savedFilename = unusedName(restored.filename(), restored.folder);
     const QString to = absolute(restored.diskPath());
     if (!rename(from, to)) return false;
-    mergeFolder(assetFolder(FileRules::stem(trashed), {}, true), assetFolder(assetFolders(restored).first(), restored.folder));
+    const QString newStem = assetFolders(restored).first();
+    mergeFolder(assetFolder(FileRules::stem(trashed), {}, true), assetFolder(newStem, restored.folder));
+    const QString oldStem = FileRules::stem(nameOf(m_sidecar.trash.value(note.id).originalPath));
+    if (relinkImages(restored, {NoteText::safeAssetStem(oldStem), oldStem}, newStem) && !writeBody(restored, to)) return false;
     restored.savedAt = modified(to);
     m_sidecar.trash.remove(note.id);
     record(restored);

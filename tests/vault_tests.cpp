@@ -109,7 +109,7 @@ private slots:
         QVERIFY(put(m_dir->filePath("Work/Gone.md"), "someone else's"));
         QVERIFY(m_vault->restore(trashed[0]));
         QCOMPARE(get(m_dir->filePath("Work/Gone.md")), "someone else's");
-        QCOMPARE(get(m_dir->filePath("Work/Gone 2.md")), content.toUtf8());
+        QCOMPARE(get(m_dir->filePath("Work/Gone 2.md")), QString(content).replace("(.Gone/", "(.Gone 2/").toUtf8());
         QVERIFY(m_vault->sidecar().trash.isEmpty());
     }
 
@@ -180,6 +180,19 @@ private slots:
         Note note = fresh(".bashrc tips");
         QVERIFY(m_vault->write(note));
         QCOMPARE(m_vault->loadNotes().size(), 1);
+    }
+
+    void aRestoredNoteKeepsItsImages() {
+        Note note = fresh("Trip");
+        QVERIFY(m_vault->write(note));
+        note.content += "\n" + *m_vault->saveImage("png", "png", note);
+        QVERIFY(m_vault->write(note));
+        QVERIFY(m_vault->trash(note));
+        QVERIFY(put(m_dir->filePath("Trip.md"), "taken"));
+        QVERIFY(m_vault->restore(note));
+        const QString link = note.content.section("](", 1).section(')', 0, 0);
+        QVERIFY2(QFile::exists(m_dir->filePath(link)), qPrintable(link));
+        QVERIFY(get(m_dir->filePath(note.savedFilename)).contains(link.toUtf8()));
     }
 
     void lockedNotesAreNeverWritten() {

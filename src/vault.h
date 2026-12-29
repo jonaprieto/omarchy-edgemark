@@ -99,6 +99,7 @@ private:
     bool writeBody(const Note &note, const QString &path);
     bool rename(const QString &from, const QString &to);
     void mergeFolder(const QString &from, const QString &to);
+    bool relinkImages(Note &note, const QStringList &oldStems, const QString &newStem);
     void record(const Note &note);
     std::optional<QString> readText(const QString &path, const QString &folder);
     std::optional<Note> readNote(const QString &path, const QString &folder);
