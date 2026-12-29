@@ -215,6 +215,19 @@ private slots:
         QCOMPARE(titles(), QStringList{"Groceries"});
     }
 
+    void aCutImageSurvivesUntilTheNoteIsLeft() {
+        const QString note = m_store->createNote({}, "# Pic\n");
+        m_store->openNote(note);
+        const QString link = m_store->saveImage("png", "png"), file = path(link.section("](", 1).section(')', 0, 0));
+        m_store->edit(note, "# Pic\n" + link);
+        m_store->save();
+        m_store->edit(note, "# Pic\n");
+        m_store->save();
+        QVERIFY(QFile::exists(file));
+        m_store->goBack();
+        QVERIFY(!QFile::exists(file));
+    }
+
     void searchingAndTodos() {
         m_store->createNote({}, "# Alpha\n\n- [ ] call <Bob> due:2020-01-01\n- [ ] later");
         m_store->createNote({}, "# Bobsled\n");

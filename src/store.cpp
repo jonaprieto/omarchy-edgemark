@@ -4,10 +4,12 @@
 #include "protonpass.h"
 #include "secretguard.h"
 
+#include <QClipboard>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QGuiApplication>
 #include <QRegularExpression>
 #include <algorithm>
 
@@ -322,6 +324,7 @@ void Store::closeNote() {
     const Note *left = find(m_open);
     const bool wasReadable = left && left->encrypted && !left->locked;
     m_open.clear();
+    if (left) cleanImages(*left);
     emit noteChanged();
     if (wasReadable && m_settings->value("lockOnLeave").toBool()) lock();
 }
@@ -359,6 +362,7 @@ void Store::openNote(const QString &id, bool fromSearch) {
         emit flushEditor();
         save();
         const Note *left = find(m_open);
+        if (left) cleanImages(*left);
         if (left && left->encrypted && !left->locked && !toEncrypted && m_settings->value("lockOnLeave").toBool()) {
             m_open.clear();
             lock();
@@ -757,14 +761,17 @@ bool Store::writeOne(Note &note) {
         return false;
     }
     if (note.content != before && note.id == m_open) emit editorReload(note.content);
-    const bool anyLocked = std::any_of(m_notes.begin(), m_notes.end(), [](const Note &other) { return other.locked; });
-    if (!note.isGist() && !anyLocked) {
-        QStringList others;
-        for (const Note &other : std::as_const(m_notes))
-            if (other.id != note.id) others << other.content;
-        m_vault->cleanImages(note, others);
-    }
+    if (note.id != m_open) cleanImages(note);
     return true;
+}
+
+void Store::cleanImages(const Note &note) {
+    if (note.isGist() || m_dirty.contains(note.id) || std::any_of(m_notes.cbegin(), m_notes.cend(), [](const Note &other) { return other.locked; })) return;
+    QStringList others;
+    for (const Note &other : std::as_const(m_notes))
+        if (other.id != note.id) others << other.content;
+    if (qobject_cast<QGuiApplication *>(QCoreApplication::instance()) && QGuiApplication::clipboard()->ownsClipboard()) others << QGuiApplication::clipboard()->text();
+    m_vault->cleanImages(note, others);
 }
 
 void Store::save() {

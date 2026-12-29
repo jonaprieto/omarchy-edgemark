@@ -217,6 +217,7 @@ private:
     bool writeOne(Note &note);
     void closeNote();
     void checkDisk();
+    void cleanImages(const Note &note);
     QByteArray fingerprint() const;
     bool canHold(const Note &note, const QString &folder) const;
     bool titleTaken(const QString &title, const QString &folder, const QString &exceptId) const;
