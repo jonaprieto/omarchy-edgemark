@@ -40,6 +40,8 @@ class CliTests(unittest.TestCase):
         self.assertEqual(self.run_app("show", "plan"), "# Plan\n\n- [ ] call due:2020-01-02\nmore\n")
         listed = json.loads(self.run_app("list", "--json"))
         self.assertEqual([note["path"] for note in listed], ["Work/Plan.md"])
+        self.assertIn("inside the notes folder", self.run_app("new", "Out", "../elsewhere", ok=False))
+        self.assertEqual(self.run_app("list", "Work/"), "Work/Plan.md\n")
         self.assertEqual(json.loads(self.run_app("todos", "--json"))[0]["line"], 3)
         self.assertEqual(self.run_app("search", "MORE"), "Work/Plan.md\n")
         self.run_app("trash", "Work/Plan.md")

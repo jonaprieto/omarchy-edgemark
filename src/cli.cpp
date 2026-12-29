@@ -116,7 +116,7 @@ int Cli::run(const QStringList &given, Settings &settings) {
         root = QDir(arguments.takeAt(at + 1)).absolutePath();
         arguments.removeAt(at);
     }
-    const QString command = arguments.value(0), first = arguments.value(1), second = arguments.value(2);
+    const QString command = arguments.value(0), second = arguments.value(2), first = command == "list" ? QDir::cleanPath(arguments.value(1)) : arguments.value(1);
     if (command == "--help" || command == "-h" || command == "help") return print(QString(usage)), 0;
     if (command == "--version") return print("edgemark " + QCoreApplication::applicationVersion()), 0;
     if (command == "merge-index" && arguments.size() == 4) return mergeIndex(first, second, arguments.value(3));
@@ -195,11 +195,12 @@ int Cli::run(const QStringList &given, Settings &settings) {
     if (command == "new") {
         Note note;
         note.id = Vault::newId();
-        note.folder = second;
+        note.folder = QDir::cleanPath(second);
+        if (QDir::isAbsolutePath(second) || (note.folder + "/").startsWith("../")) return fail("the folder must be inside the notes folder");
         note.title = first;
         for (const Note &other : notes)
-            if (other.folder == second && other.title.compare(first, Qt::CaseInsensitive) == 0) return fail(other.diskPath() + " already exists");
-        if (second == "Gists" || Vault::isGistFolder(second)) return fail("publish gists from the panel");
+            if (other.folder == note.folder && other.title.compare(first, Qt::CaseInsensitive) == 0) return fail(other.diskPath() + " already exists");
+        if (Vault::isGistFolder(note.folder)) return fail("publish gists from the panel");
         note.createdAt = note.modifiedAt = QDateTime::currentDateTimeUtc();
         note.content = "# " + first + "\n\n" + input();
         if (!vault.write(note)) return fail(vault.error());
