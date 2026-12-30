@@ -8,6 +8,8 @@
 
 Write Markdown notes in a panel that slides in from the screen edge. Click the [Omarchy](https://omarchy.org) bar icon to show or hide it.
 
+<img src="preview.png" alt="EdgeMark at the edge of the screen with a note that has a task list, a formula and a quote" width="560">
+
 ## Install
 
 EdgeMark has two parts. The desktop app stores and edits your notes. The bar plugin runs `edgemark toggle`. If you already have the app, [skip to the plugin](#2-add-the-bar-plugin).
@@ -48,6 +50,18 @@ gh auth login
 ## Update
 
 For a Git-managed bar plugin, run `omarchy plugin update jonaprieto.edgemark`. To update the desktop app, close EdgeMark, install the [latest release](https://github.com/jonaprieto/omarchy-edgemark/releases/latest) into `~/.local`, then reopen it.
+
+## Remove
+
+Remove the bar plugin, then the app:
+
+```bash
+omarchy plugin remove jonaprieto.edgemark
+rm -r ~/.local/lib/edgemark ~/.local/share/edgemark ~/.local/share/licenses/edgemark
+rm ~/.local/bin/edgemark ~/.local/share/applications/edgemark.desktop ~/.local/share/icons/hicolor/scalable/apps/edgemark.svg
+```
+
+Your notes stay in their folder (`~/EdgeMark` unless you chose another) and your settings in `~/.config/edgemark`. If EdgeMark starts when you sign in, also delete `~/.config/autostart/edgemark.desktop`.
 
 ## Build from source
 
